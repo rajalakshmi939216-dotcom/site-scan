@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SiteScan — Post-Disaster Building Assessment{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="app-body">
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="{{ url_for('index') }}" class="brand-link">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="36" height="36" rx="9" fill="url(#ssGradSide)"/>
+              <path d="M9 27V13L18 8L27 13V27" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M13 27V18H23V27" stroke="#93C5FD" stroke-width="2"/>
+              <path d="M7 20H29" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 2.5"/>
+              <defs>
+                <linearGradient id="ssGradSide" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2563EB"/>
+                  <stop offset="1" stop-color="#0EA5E9"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>SiteScan</strong>
+            <small>Disaster Response AI</small>
+          </span>
+        </a>
+        <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="nav-group-label">Command Center</span>
+        <a href="{{ url_for('dashboard') }}" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Admin Dashboard</span>
+        </a>
+        <a href="{{ url_for('analyze_page') }}" class="nav-item {% if active_page == 'analyze' %}active{% endif %}">
+          <i class="fa-solid fa-magnifying-glass-chart"></i>
+          <span>AI Image Analysis</span>
+        </a>
+        <a href="{{ url_for('reports_page') }}" class="nav-item {% if active_page == 'reports' %}active{% endif %}">
+          <i class="fa-solid fa-file-shield"></i>
+          <span>Building Reports</span>
+        </a>
+        <a href="{{ url_for('map_page') }}" class="nav-item {% if active_page == 'map' %}active{% endif %}">
+          <i class="fa-solid fa-map-location-dot"></i>
+          <span>Damage Map</span>
+        </a>
+
+        <span class="nav-group-label">Navigation</span>
+        <a href="{{ url_for('index') }}" class="nav-item">
+          <i class="fa-solid fa-house"></i>
+          <span>Landing Page</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-card {% if model_status.is_demo_mode %}mode-demo{% else %}mode-live{% endif %}">
+          <div class="mode-card-title">
+            <span class="status-dot"></span>
+            {% if model_status.is_demo_mode %}Demo Mode Active{% else %}Trained Model Active{% endif %}
+          </div>
+          <p>
+            {% if model_status.is_demo_mode %}
+              Heuristic visual analysis enabled. No fake ML confidence shown.
+            {% else %}
+              Running {{ model_status.trained_model_file }}.
+            {% endif %}
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Open menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h1 class="page-heading">{% block page_title %}SiteScan Dashboard{% endblock %}</h1>
+            <p class="page-subtitle">{% block page_subtitle %}Post-disaster visible damage triage &amp; response prioritization{% endblock %}</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          {% if model_status.is_demo_mode %}
+          <span class="badge badge-demo" title="Running heuristic demonstration mode without a trained neural network">
+            <i class="fa-solid fa-flask"></i> Demonstration Mode
+          </span>
+          {% else %}
+          <span class="badge badge-low">
+            <i class="fa-solid fa-microchip"></i> Model Connected
+          </span>
+          {% endif %}
+          <a href="{{ url_for('analyze_page') }}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-cloud-arrow-up"></i> New Assessment
+          </a>
+        </div>
+      </header>
+
+      <!-- Global Safety Notice -->
+      <div class="safety-banner" role="note">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>
+          <strong>Safety Notice:</strong> Image classification does <strong>not</strong> prove structural safety.
+          All severe, moderate, or uncertain cases must be referred to a licensed structural engineer for on-site inspection.
+        </span>
+      </div>
+
+      <main class="content-area">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="app-footer">
+        <span>SiteScan — AI-Powered Post-Disaster Building Damage Assessment &amp; Response Prioritization</span>
+        <span>Built with Flask, SQLite, Chart.js &amp; Leaflet.js &bull; Prototype for Educational / Hackathon Demo</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Reusable Report Detail Modal -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker" id="modalBuildingCode">SS-000</span>
+          <h2 id="modalTitle">Building Assessment Report</h2>
+        </div>
+        <button class="icon-btn" id="modalClose" aria-label="Close report details">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

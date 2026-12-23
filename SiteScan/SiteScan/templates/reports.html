@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Building Reports — SiteScan{% endblock %}
+{% block page_title %}Building Assessment Reports{% endblock %}
+{% block page_subtitle %}Search, filter, sort by inspection priority, and inspect archived SQLite records{% endblock %}
+
+{% block content %}
+<section class="panel-card">
+  <!-- Filter Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="search" id="reportSearch" placeholder="Search by ID, building name, or location…" />
+    </div>
+
+    <div class="filter-controls">
+      <select id="filterPriority" aria-label="Filter by priority">
+        <option value="">All Priorities</option>
+        <option value="High">High Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="Low">Low Priority</option>
+      </select>
+
+      <select id="filterDisaster" aria-label="Filter by disaster type">
+        <option value="">All Disasters</option>
+        {% for dt in disaster_types %}
+        <option value="{{ dt }}">{{ dt }}</option>
+        {% endfor %}
+      </select>
+
+      <select id="sortReports" aria-label="Sort reports">
+        <option value="priority">Sort: Inspection Priority</option>
+        <option value="newest">Sort: Newest First</option>
+        <option value="oldest">Sort: Oldest First</option>
+        <option value="code">Sort: Building ID</option>
+      </select>
+
+      <button type="button" class="btn btn-outline btn-sm" id="resetFiltersBtn">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <div class="results-meta-bar">
+    <span id="reportsCountLabel">Loading reports…</span>
+    <span class="muted">Records marked <em>Sample</em> use fictional demo data for presentation.</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Building ID</th>
+          <th>Photo</th>
+          <th>Building Name &amp; Location</th>
+          <th>Disaster</th>
+          <th>Damage Category</th>
+          <th>Priority</th>
+          <th>Date &amp; Time</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="reportsTableBody">
+        <tr><td colspan="8" class="empty-cell">Loading building reports…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

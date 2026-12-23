@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Interactive Damage Map — SiteScan{% endblock %}
+{% block page_title %}Disaster Damage Map{% endblock %}
+{% block page_subtitle %}Interactive geospatial view of clearly labelled fictional sample locations and geolocated assessments{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="map-notice">
+  <i class="fa-solid fa-map-pin"></i>
+  <span><strong>Fictional Sample Locations:</strong> Pre-loaded pins represent simulated buildings in a fictional coastal metro demo area ("Harborview District") strictly for hackathon demonstration — they do not depict real disaster damage.</span>
+</div>
+
+<div class="map-layout">
+  <!-- Interactive Map Panel -->
+  <section class="panel-card map-card">
+    <div class="map-toolbar">
+      <div class="map-filter-pills" id="mapFilterPills">
+        <button type="button" class="pill-btn active" data-priority="ALL">All Pins</button>
+        <button type="button" class="pill-btn pill-high" data-priority="High">High / Severe</button>
+        <button type="button" class="pill-btn pill-med" data-priority="Medium">Medium / Moderate</button>
+        <button type="button" class="pill-btn pill-low" data-priority="Low">Low / No Visible</button>
+      </div>
+      <div class="map-legend">
+        <span><i class="legend-dot dot-high"></i> Severe (High)</span>
+        <span><i class="legend-dot dot-med"></i> Moderate (Med)</span>
+        <span><i class="legend-dot dot-low"></i> Intact (Low)</span>
+      </div>
+    </div>
+    <div id="damageMap" class="leaflet-map-container" data-lat="{{ default_map_center[0] }}" data-lng="{{ default_map_center[1] }}" data-zoom="{{ default_map_zoom }}"></div>
+  </section>
+
+  <!-- Sidebar Location List -->
+  <aside class="panel-card map-list-panel">
+    <div class="panel-header">
+      <div>
+        <h2>Mapped Buildings</h2>
+        <p id="mappedCountLabel">Loading markers…</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-xs" id="fitBoundsBtn" title="Fit all markers">
+        <i class="fa-solid fa-expand"></i> Fit All
+      </button>
+    </div>
+    <div class="map-building-list" id="mapBuildingList"></div>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

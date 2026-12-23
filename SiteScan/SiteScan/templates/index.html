@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteScan — AI-Powered Post-Disaster Building Damage Assessment</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="landing-body">
+  <!-- Top Navbar -->
+  <header class="landing-nav">
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand-link">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="9" fill="url(#ssGradHero)"/>
+            <path d="M9 27V13L18 8L27 13V27" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M13 27V18H23V27" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M7 20H29" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 2.5"/>
+            <defs>
+              <linearGradient id="ssGradHero" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563EB"/>
+                <stop offset="1" stop-color="#0EA5E9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>SiteScan</strong>
+          <small>Emergency Triage AI</small>
+        </span>
+      </a>
+
+      <nav class="landing-links" id="landingLinks">
+        <a href="#features">Features</a>
+        <a href="#workflow">Workflow</a>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('analyze_page') }}">AI Analysis</a>
+        <a href="{{ url_for('reports_page') }}">Reports</a>
+        <a href="{{ url_for('map_page') }}">Live Map</a>
+      </nav>
+
+      <div class="landing-nav-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">
+          Get Started <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <button class="icon-btn landing-menu-btn" id="landingMenuBtn" aria-label="Toggle navigation">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" style="background-image: linear-gradient(105deg, rgba(10, 22, 46, 0.94) 0%, rgba(15, 36, 72, 0.80) 52%, rgba(14, 58, 108, 0.50) 100%), url('{{ url_for('static', filename='images/hero-bg.png') }}');">
+    <div class="container hero-grid">
+      <div class="hero-copy animate-fade-up">
+        <div class="hero-pill">
+          <i class="fa-solid fa-shield-halved"></i>
+          Post-Disaster Assessment &amp; Response Prioritization
+        </div>
+        <h1>Faster Building Triage When Every Minute Counts.</h1>
+        <p class="hero-subtitle">
+          <strong>SiteScan</strong> helps emergency response teams rapidly screen visible post-disaster
+          building damage from photographs, organize inspection priorities, visualize affected zones,
+          and maintain auditable SQLite field reports — built for earthquakes, floods, and cyclones.
+        </p>
+
+        <div class="hero-actions">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+            <i class="fa-solid fa-rocket"></i> Get Started
+          </a>
+          <a href="{{ url_for('analyze_page') }}" class="btn btn-outline-light btn-lg">
+            <i class="fa-solid fa-camera"></i> Try Image Analysis
+          </a>
+        </div>
+
+        <div class="hero-disclaimer">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            {% if model_status.is_demo_mode %}
+              Currently running in <strong>Demonstration Mode</strong> (heuristic visual analysis without a trained ML model).
+            {% else %}
+              Connected to trained model: <strong>{{ model_status.trained_model_file }}</strong>.
+            {% endif %}
+            Automated triage never replaces licensed structural engineering inspection.
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Summary Glass Card -->
+      <div class="hero-panel animate-fade-up delay-1">
+        <div class="hero-panel-header">
+          <span><i class="fa-solid fa-wave-square"></i> System Snapshot</span>
+          <span class="badge badge-demo">Fictional Demo Data</span>
+        </div>
+        <div class="hero-metrics-grid">
+          <div class="hero-metric">
+            <strong>{{ stats.total_reported }}</strong>
+            <span>Buildings Reported</span>
+          </div>
+          <div class="hero-metric">
+            <strong>{{ stats.total_assessed }}</strong>
+            <span>Assessed Records</span>
+          </div>
+          <div class="hero-metric metric-danger">
+            <strong>{{ stats.severe_cases }}</strong>
+            <span>Severe / High Priority</span>
+          </div>
+          <div class="hero-metric metric-warning">
+            <strong>{{ stats.moderate_cases }}</strong>
+            <span>Moderate Cases</span>
+          </div>
+        </div>
+        <div class="hero-panel-samples">
+          <div class="mini-sample">
+            <img src="{{ url_for('static', filename='images/sample-none.png') }}" alt="Intact sample building" />
+            <span class="dot-label dot-low">No Visible</span>
+          </div>
+          <div class="mini-sample">
+            <img src="{{ url_for('static', filename='images/sample-moderate.png') }}" alt="Moderately damaged sample building" />
+            <span class="dot-label dot-med">Moderate</span>
+          </div>
+          <div class="mini-sample">
+            <img src="{{ url_for('static', filename='images/sample-severe.png') }}" alt="Severely damaged sample building" />
+            <span class="dot-label dot-high">Severe</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Section -->
+  <section class="landing-section" id="features">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-kicker">Core Capabilities</span>
+        <h2>Built for Real-World Disaster Response Workflows</h2>
+        <p>A full-stack command platform uniting Flask APIs, SQLite storage, interactive analytics, and geospatial mapping.</p>
+      </div>
+
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon icon-blue"><i class="fa-solid fa-brain"></i></div>
+          <h3>Visible Damage Screening</h3>
+          <p>Upload field photos to classify into <em>No Visible</em>, <em>Moderate Visible</em>, or <em>Severe Visible Damage</em> with clear heuristic explanations and honest model-mode disclosure.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-red"><i class="fa-solid fa-list-ol"></i></div>
+          <h3>Priority Queue Triage</h3>
+          <p>Automatically sorts assessed structures into <strong>High</strong>, <strong>Medium</strong>, and <strong>Low</strong> inspection tiers so engineers focus on the most critical cases first.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-navy"><i class="fa-solid fa-chart-column"></i></div>
+          <h3>Interactive Analytics</h3>
+          <p>Track reported totals, severity ratios, disaster types, and daily assessment activity with responsive Chart.js dashboards.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-teal"><i class="fa-solid fa-map-pin"></i></div>
+          <h3>Geospatial Damage Map</h3>
+          <p>Visualize affected buildings on an interactive Leaflet.js map using color-coded severity markers and clickable inspection popups.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-amber"><i class="fa-solid fa-database"></i></div>
+          <h3>SQLite Report Archive</h3>
+          <p>Every assessment saves building ID, image preview, category, priority, timestamp, and recommended actions for review and filtering.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon icon-slate"><i class="fa-solid fa-lock"></i></div>
+          <h3>Validated Safe Uploads</h3>
+          <p>Protects the backend with file-type allowlists, Pillow magic-byte verification, dimension limits, image re-encoding, and UUID naming.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section class="landing-section landing-section-alt" id="workflow">
+    <div class="container">
+      <div class="section-heading">
+        <span class="section-kicker">How It Works</span>
+        <h2>Four-Step Post-Disaster Triage</h2>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h3>Upload Photo</h3>
+          <p>Submit a disaster-affected building photo along with disaster type and optional map coordinates.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h3>Visual Assessment</h3>
+          <p>The Python module inspects facade irregularities or invokes a plugged-in trained ML classifier.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h3>Assign Priority</h3>
+          <p>Receive a color-coded High, Medium, or Low rating plus actionable engineering next steps.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">04</span>
+          <h3>Dispatch &amp; Track</h3>
+          <p>Review sorted inspection queues, report archives, and interactive Leaflet map markers.</p>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <h3>Ready to explore the live SiteScan prototype?</h3>
+          <p>Start in the Admin Dashboard or jump straight into AI Image Analysis with pre-loaded sample photos.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">Open Dashboard</a>
+          <a href="{{ url_for('map_page') }}" class="btn btn-outline-light btn-lg">Explore Map</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SiteScan</strong> — Post-Disaster Building Damage Assessment &amp; Emergency Response Prioritization System
+      </div>
+      <div>
+        Prototype disclaimer: Visual analysis supports triage only and does not certify structural safety.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById("landingMenuBtn");
+    const links = document.getElementById("landingLinks");
+    if (btn && links) {
+      btn.addEventListener("click", () => links.classList.toggle("open"));
+    }
+  </script>
+</body>
+</html>

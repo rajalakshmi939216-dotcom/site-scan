@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}AI Image Analysis — SiteScan{% endblock %}
+{% block page_title %}AI Building Damage Analysis{% endblock %}
+{% block page_subtitle %}Upload a building photograph or test a curated demo sample to generate a triage assessment{% endblock %}
+
+{% block content %}
+<div class="analyze-grid">
+  <!-- Upload & Input Panel -->
+  <section class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2>1. Upload Building Photograph</h2>
+        <p>Supported formats: PNG, JPG, JPEG, WEBP (max 8 MB)</p>
+      </div>
+      {% if model_status.is_demo_mode %}
+      <span class="badge badge-demo"><i class="fa-solid fa-flask"></i> Demo Heuristic</span>
+      {% else %}
+      <span class="badge badge-low"><i class="fa-solid fa-microchip"></i> Trained Model</span>
+      {% endif %}
+    </div>
+
+    <form id="analyzeForm" enctype="multipart/form-data">
+      <!-- Drag & Drop Zone -->
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload building image">
+        <input type="file" id="imageInput" name="image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
+        <div class="dropzone-empty" id="dropzoneEmpty">
+          <div class="dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <h3>Drag &amp; drop a building image here</h3>
+          <p>or <span class="link-accent">browse your device</span></p>
+          <small>Validated server-side for file type, image integrity &amp; safe dimensions</small>
+        </div>
+        <div class="dropzone-preview" id="dropzonePreview" hidden>
+          <img id="previewImg" src="" alt="Selected building preview" />
+          <div class="preview-meta">
+            <span id="previewFilename">image.jpg</span>
+            <button type="button" class="btn btn-outline btn-xs" id="clearImageBtn">
+              <i class="fa-solid fa-trash-can"></i> Remove
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Sample Picker for Hackathon Demos -->
+      <div class="sample-picker">
+        <span class="sample-picker-label"><i class="fa-solid fa-images"></i> Or test with a demo sample image:</span>
+        <div class="sample-tiles">
+          <button type="button" class="sample-tile" data-sample="sample-none.png" data-label="Intact Sample Building (Fictional)">
+            <img src="{{ url_for('static', filename='images/sample-none.png') }}" alt="Sample showing no visible damage" />
+            <span>No Visible</span>
+          </button>
+          <button type="button" class="sample-tile" data-sample="sample-moderate.png" data-label="Moderate Crack Sample (Fictional)">
+            <img src="{{ url_for('static', filename='images/sample-moderate.png') }}" alt="Sample showing moderate visible damage" />
+            <span>Moderate</span>
+          </button>
+          <button type="button" class="sample-tile" data-sample="sample-severe.png" data-label="Severe Collapse Sample (Fictional)">
+            <img src="{{ url_for('static', filename='images/sample-severe.png') }}" alt="Sample showing severe visible damage" />
+            <span>Severe</span>
+          </button>
+        </div>
+        <input type="hidden" id="sampleImageInput" name="sample_image" value="" />
+      </div>
+
+      <!-- Metadata Fields -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="buildingName">Building Name / Label <span class="req">*</span></label>
+          <input type="text" id="buildingName" name="building_name" maxlength="120" placeholder="e.g., Westview Apartment Block A" required />
+        </div>
+
+        <div class="form-group">
+          <label for="disasterType">Disaster Event Type <span class="req">*</span></label>
+          <select id="disasterType" name="disaster_type">
+            {% for dt in disaster_types %}
+            <option value="{{ dt }}">{{ dt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group form-span-2">
+          <label for="locationLabel">District / Location Description</label>
+          <input type="text" id="locationLabel" name="location_label" maxlength="160" placeholder="e.g., Sector 4 — Harborview District (Fictional)" />
+        </div>
+
+        <div class="form-group">
+          <label for="latitude">Latitude <small class="muted">(optional, for map)</small></label>
+          <input type="number" id="latitude" name="latitude" step="0.0001" min="-90" max="90" placeholder="13.0604" />
+        </div>
+
+        <div class="form-group">
+          <label for="longitude">Longitude <small class="muted">(optional, for map)</small></label>
+          <input type="number" id="longitude" name="longitude" step="0.0001" min="-180" max="180" placeholder="80.2496" />
+        </div>
+
+        <div class="form-group form-span-2">
+          <label for="inspectorNotes">Field Observations / Notes <small class="muted">(optional)</small></label>
+          <textarea id="inspectorNotes" name="inspector_notes" rows="2" maxlength="800" placeholder="Visible cracks near entrance, tilted overhang, standing water, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="fillDemoCoordsBtn">
+          <i class="fa-solid fa-location-crosshairs"></i> Fill Demo Map Coordinates
+        </button>
+        <button type="submit" class="btn btn-primary btn-lg" id="analyzeSubmitBtn">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Analyze &amp; Save Report
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Result Panel -->
+  <section class="panel-card result-panel">
+    <div class="panel-header">
+      <div>
+        <h2>2. Assessment Result &amp; Priority</h2>
+        <p>Automated visual triage saved automatically to SQLite</p>
+      </div>
+      <i class="fa-solid fa-shield-halved panel-header-icon"></i>
+    </div>
+
+    <div class="result-placeholder" id="resultPlaceholder">
+      <div class="placeholder-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+      <h3>Waiting for an Image</h3>
+      <p>Upload a building photo or select one of the demo sample images on the left, then click <strong>Analyze &amp; Save Report</strong>.</p>
+      <div class="category-legend">
+        <span class="badge badge-low">No Visible Damage</span>
+        <span class="badge badge-medium">Moderate Visible Damage</span>
+        <span class="badge badge-high">Severe Visible Damage</span>
+      </div>
+    </div>
+
+    <div class="result-loading" id="resultLoading" hidden>
+      <div class="spinner"></div>
+      <h3>Scanning Building Image…</h3>
+      <p>Validating file integrity, extracting visual features, assigning priority, and saving to SQLite.</p>
+    </div>
+
+    <div class="result-content" id="resultContent" hidden></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}

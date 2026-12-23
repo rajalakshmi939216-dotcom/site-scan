@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SiteScan{% endblock %}
+{% block page_title %}Admin Command Dashboard{% endblock %}
+{% block page_subtitle %}Real-time overview of reported buildings, visible damage severity, and inspection priorities{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Metric Cards -->
+<section class="kpi-grid" aria-label="Key assessment statistics">
+  <div class="kpi-card">
+    <div class="kpi-icon kpi-navy"><i class="fa-solid fa-building"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Total Buildings Reported</span>
+      <strong class="kpi-value" id="kpiTotalReported">—</strong>
+      <small class="kpi-meta" id="kpiSampleMeta">Loading database…</small>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon kpi-blue"><i class="fa-solid fa-clipboard-check"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Total Buildings Assessed</span>
+      <strong class="kpi-value" id="kpiTotalAssessed">—</strong>
+      <small class="kpi-meta">Stored in SQLite archive</small>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-card-danger">
+    <div class="kpi-icon kpi-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Severe Damage Cases</span>
+      <strong class="kpi-value" id="kpiSevere">—</strong>
+      <small class="kpi-meta">High priority — urgent review</small>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-card-warning">
+    <div class="kpi-icon kpi-amber"><i class="fa-solid fa-circle-exclamation"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Moderate Damage Cases</span>
+      <strong class="kpi-value" id="kpiModerate">—</strong>
+      <small class="kpi-meta">Medium priority — 24–72h</small>
+    </div>
+  </div>
+
+  <div class="kpi-card kpi-card-success">
+    <div class="kpi-icon kpi-green"><i class="fa-solid fa-circle-check"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Low-Priority Cases</span>
+      <strong class="kpi-value" id="kpiLowPriority">—</strong>
+      <small class="kpi-meta">Routine verification queue</small>
+    </div>
+  </div>
+</section>
+
+<!-- Charts Row -->
+<section class="charts-grid">
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2>Damage Category Distribution</h2>
+        <p>Breakdown of visible damage screening results</p>
+      </div>
+      <i class="fa-solid fa-chart-pie panel-header-icon"></i>
+    </div>
+    <div class="chart-wrapper chart-donut">
+      <canvas id="damageChart"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2>Inspection Priority Breakdown</h2>
+        <p>Buildings grouped by emergency response tier</p>
+      </div>
+      <i class="fa-solid fa-chart-column panel-header-icon"></i>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="priorityChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<section class="charts-grid">
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2>Reports by Disaster Type</h2>
+        <p>Distribution across earthquakes, floods, cyclones &amp; other events</p>
+      </div>
+      <i class="fa-solid fa-cloud-bolt panel-header-icon"></i>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="disasterChart"></canvas>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2>Recent Assessment Activity</h2>
+        <p>Number of building assessments logged per day</p>
+      </div>
+      <i class="fa-solid fa-chart-line panel-header-icon"></i>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="timelineChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency Response Priority Queue -->
+<section class="panel-card">
+  <div class="panel-header">
+    <div>
+      <h2>Emergency Response Priority Queue</h2>
+      <p>Sorted automatically: <strong>High</strong> &rarr; <strong>Medium</strong> &rarr; <strong>Low</strong> priority for professional engineering inspection</p>
+    </div>
+    <a href="{{ url_for('reports_page') }}" class="btn btn-outline btn-sm">
+      View All Reports <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Building ID</th>
+          <th>Building &amp; Location</th>
+          <th>Disaster</th>
+          <th>Damage Category</th>
+          <th>Priority</th>
+          <th>Assessed</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="priorityQueueBody">
+        <tr><td colspan="7" class="empty-cell">Loading priority queue…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
